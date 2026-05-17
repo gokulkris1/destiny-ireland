@@ -1,0 +1,69 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: destiny-db
+    environment:
+      POSTGRES_DB: destiny_ireland
+      POSTGRES_USER: destiny
+      POSTGRES_PASSWORD: local_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d  # auto-run on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U destiny"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: destiny-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: destiny-api
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://destiny:local_dev_password@postgres:5432/destiny_ireland
+      REDIS_URL: redis://redis:6379
+      PORT: 3001
+    env_file:
+      - ../../services/api/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    volumes:
+      - ../../services/api/src:/app/services/api/src  # hot reload in dev
+
+  document-processor:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/document-processor.Dockerfile
+    container_name: destiny-doc-processor
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      API_URL: http://api:3001
+    env_file:
+      - ../../services/document-processor/.env
+    depends_on:
+      - redis
+
+volumes:
+  postgres_data:
+  redis_data:
