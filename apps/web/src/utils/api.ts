@@ -2,7 +2,7 @@ import axios, { type AxiosRequestConfig } from 'axios';
 import { supabase } from './supabase';
 
 const instance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api/v1',
+  baseURL: import.meta.env.VITE_API_URL ?? 'https://destiny-ireland-api-ewyxaji4iq-ew.a.run.app/api/v1',
   timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
