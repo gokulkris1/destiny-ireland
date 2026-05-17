@@ -50,6 +50,22 @@ export default function LoginPage() {
     navigate('/app/home');
   }
 
+  function handleDemoUser() {
+    setUser({
+      id: 'demo-user',
+      email: 'demo@destiny.ie',
+      name: 'Demo User',
+      nationality: 'Ireland',
+      currentLevel: 'UG',
+      targetLevel: 'PG',
+      fieldInterests: ['Business', 'Engineering'],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    toast.success('Logged in as Demo User');
+    navigate('/app/home');
+  }
+
   return (
     <div className="min-h-screen bg-bg flex flex-col p-6 max-w-md mx-auto">
       <Link to="/" className="text-text-secondary text-sm mb-6">← Back</Link>
@@ -68,6 +84,7 @@ export default function LoginPage() {
       <div className="my-4 text-center text-xs text-text-light">— or —</div>
       <Button fullWidth variant="outline" onClick={handleGoogleSignIn} loading={isGoogleLoading}>Continue with Google</Button>
       <Button fullWidth variant="ghost" className="mt-3" onClick={handleSkipLogin}>Skip login for now</Button>
+      <Button fullWidth variant="secondary" className="mt-3" onClick={handleDemoUser}>Demo User (no password)</Button>
 
       <p className="text-center text-sm text-text-secondary mt-6">
         Don't have an account? <Link to="/auth/register" className="text-primary font-semibold">Sign up</Link>

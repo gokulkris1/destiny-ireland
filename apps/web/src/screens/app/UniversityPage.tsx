@@ -1,5 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { ChevronLeft, MapPin, Globe, Users } from 'lucide-react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import { ChevronLeft, MapPin, Globe, Users, BookOpen } from 'lucide-react';
 import { useUniversity } from '../../hooks/useApi';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -35,11 +35,20 @@ export default function UniversityPage() {
 
       {uni.description && <Card className="mb-3"><p className="text-sm text-text-secondary">{uni.description}</p></Card>}
 
+
       {uni.websiteUrl && (
-        <a href={uni.websiteUrl} target="_blank" rel="noreferrer" className="card flex items-center gap-2 !mb-0 text-primary font-semibold text-sm">
+        <a href={uni.websiteUrl} target="_blank" rel="noreferrer" className="card flex items-center gap-2 !mb-2 text-primary font-semibold text-sm">
           <Globe size={16} /> Visit university website
         </a>
       )}
+
+      {/* Browse courses button */}
+      <Link
+        to={`/app/explore/domain/all/all?uniId=${uni.id}`}
+        className="card flex items-center gap-2 !mb-0 text-primary font-semibold text-sm"
+      >
+        <BookOpen size={16} /> Browse {uni.courseCount ?? 'all'} courses at {uni.shortName || uni.name}
+      </Link>
 
       <div className="mt-3">
         <DataDisclaimer
