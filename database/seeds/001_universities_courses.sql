@@ -135,7 +135,7 @@ INSERT INTO community_groups (name, platform, members, category, is_verified, so
 -- ─────────────────────────────────────
 -- ALUMNI
 -- ─────────────────────────────────────
-INSERT INTO alumni (name, university_id, course, graduation_year, current_employer, current_role, current_city, is_contactable, is_verified) VALUES
+INSERT INTO alumni (name, university_id, course, graduation_year, current_employer, "current_role", current_city, is_contactable, is_verified) VALUES
   ('Priya Reddy', 'a1000000-0000-0000-0000-000000000002', 'MSc Artificial Intelligence', 2023, 'Google Ireland', 'ML Engineer', 'Dublin', true, true),
   ('Ravi Kumar', 'a1000000-0000-0000-0000-000000000001', 'MSc Finance', 2022, 'Deutsche Bank', 'Associate Analyst', 'Dublin', true, true),
   ('Anjali Sharma', 'a1000000-0000-0000-0000-000000000003', 'MBA', 2024, 'HubSpot', 'Product Manager', 'Dublin', true, true),
@@ -144,3 +144,26 @@ INSERT INTO alumni (name, university_id, course, graduation_year, current_employ
   ('Arjun Nair', 'a1000000-0000-0000-0000-000000000004', 'MSc AI (Machine Learning)', 2024, 'Accenture Ireland', 'AI Consultant', 'Galway', true, true),
   ('Deepa Varma', 'a1000000-0000-0000-0000-000000000001', 'MSc Data Science', 2023, 'PayPal', 'Data Scientist', 'Dublin', true, true),
   ('Kiran Reddy', 'a1000000-0000-0000-0000-000000000006', 'MSc Computer Science', 2024, 'Workday', 'Software Engineer', 'Maynooth', true, true);
+
+-- ─────────────────────────────────────
+-- DATA ACCURACY CORRECTIONS
+-- ─────────────────────────────────────
+UPDATE universities SET
+  description = 'Northern Ireland university near the border. Indian students pay international fees (approx. £16,000–20,000/year). Strong in computer science, business, and nursing. Note: Indian students do NOT receive EU or domestic student fee rates.'
+WHERE short_name = 'UU';
+
+UPDATE universities SET
+  description = 'One of Ireland''s oldest universities, founded in 1845, located in Cork city. Renowned for business, law, science, and medicine. Vibrant city campus with a strong Irish culture.'
+WHERE short_name = 'UCC';
+
+UPDATE universities SET
+  description = 'Innovation-focused university with strong graduate employability record. Located in Dublin with excellent industry links, especially in tech, communications, and education.'
+WHERE short_name = 'DCU';
+
+UPDATE universities SET qs_ranking = NULL
+WHERE short_name IN ('MTU', 'ATU', 'SETU', 'DKIT');
+
+ALTER TABLE universities ADD COLUMN IF NOT EXISTS data_last_verified DATE DEFAULT '2026-01-01';
+ALTER TABLE universities ADD COLUMN IF NOT EXISTS data_source VARCHAR(255) DEFAULT 'university official website';
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS data_last_verified DATE DEFAULT '2026-01-01';
+ALTER TABLE courses ADD COLUMN IF NOT EXISTS data_source VARCHAR(255) DEFAULT 'university official website';

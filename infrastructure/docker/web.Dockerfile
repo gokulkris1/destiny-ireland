@@ -13,7 +13,7 @@ COPY apps/web/package*.json ./apps/web/
 COPY packages/shared/package*.json ./packages/shared/
 COPY packages/ui/package*.json ./packages/ui/
 
-RUN npm ci --workspace=apps/web --workspace=packages/shared --workspace=packages/ui
+RUN npm install --workspace=apps/web --workspace=packages/shared --workspace=packages/ui
 
 COPY packages/shared ./packages/shared
 COPY packages/ui ./packages/ui

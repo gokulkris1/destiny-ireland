@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import type { StudentProfile } from '@destiny/shared';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { Upload, FileText, Trash2, ChevronRight } from 'lucide-react';
@@ -16,8 +17,18 @@ export default function ProfilePage() {
   const recompute = useRecomputeEligibility();
   const [edit, setEdit] = useState(false);
 
-  const profile = profileData as any;
-  const { register, handleSubmit, reset } = useForm({ defaultValues: (profile ?? {}) as any });
+  // API returns a merged User + StudentProfile shape
+  type ProfileData = StudentProfile & {
+    email?: string; phone?: string; name?: string;
+    currentLevel?: string; targetLevel?: string; targetYear?: number;
+    budgetMin?: number; budgetMax?: number;
+  };
+  const profile = profileData as ProfileData | undefined;
+  const { register, handleSubmit, reset } = useForm<ProfileData>({ defaultValues: profile ?? {} as ProfileData });
+
+  useEffect(() => {
+    if (profile) reset(profile);
+  }, [profile, reset]);
 
   if (isLoading) return <LoadingSpinner />;
 

@@ -3,7 +3,18 @@ import { db } from '../database/db';
 
 const router = Router();
 
+const DEFAULT_DISCLAIMER = 'Fees and requirements are indicative. Verify directly with the university.';
+
+function getVerificationNote(lastVerified?: string | null): string {
+  if (!lastVerified) return 'This information may be out of date. Please verify directly with the university.';
+  const days = Math.floor((Date.now() - new Date(lastVerified).getTime()) / 86400000);
+  return days > 90
+    ? 'This information may be out of date. Please verify directly with the university.'
+    : 'Information verified within the last 90 days from official university sources.';
+}
+
 function mapUniversity(row: Record<string, unknown>) {
+  const lastVerified = (row.data_last_verified as string | null | undefined) ?? null;
   return {
     id: row.id,
     name: row.name,
@@ -19,6 +30,10 @@ function mapUniversity(row: Record<string, unknown>) {
     internationalStudentsPct: row.international_students_pct ? parseFloat(row.international_students_pct as string) : undefined,
     isQqiRecognised: row.is_qqi_recognised,
     description: row.description,
+    dataDisclaimer: DEFAULT_DISCLAIMER,
+    verificationNote: getVerificationNote(lastVerified),
+    lastVerified,
+    dataSource: row.data_source,
     courseCount: row.course_count ? parseInt(row.course_count as string) : undefined,
     createdAt: row.created_at,
   };

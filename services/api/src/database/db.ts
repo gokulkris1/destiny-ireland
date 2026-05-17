@@ -1,11 +1,19 @@
 import { Pool } from 'pg';
 
+function resolveSslConfig(): false | { rejectUnauthorized: boolean } {
+  const url = process.env.DATABASE_URL ?? '';
+  const sslDisabled = /sslmode=disable/i.test(url);
+  if (sslDisabled) return false;
+  if (process.env.NODE_ENV === 'production') return { rejectUnauthorized: false };
+  return false;
+}
+
 export const db = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 20,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 2000,
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  ssl: resolveSslConfig(),
 });
 
 db.on('error', (err) => {

@@ -26,7 +26,7 @@ const doc: AcademicDocument = {
 
 describe('zustand stores', () => {
   beforeEach(() => {
-    useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: true });
+    useAuthStore.setState({ user: null, isAuthenticated: false, isLoading: true, isGuest: false });
     useProfileStore.setState({ profile: null, documents: [], profileScore: 0 });
     useExploreStore.setState({
       selectedDomain: null,
@@ -46,7 +46,15 @@ describe('zustand stores', () => {
 
     useAuthStore.getState().logout();
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().isGuest).toBe(false);
     expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it('auth store supports continue as guest', () => {
+    useAuthStore.getState().continueAsGuest();
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+    expect(useAuthStore.getState().isGuest).toBe(true);
+    expect(useAuthStore.getState().user?.id).toBe('guest-user');
   });
 
   it('auth store toggles loading state', () => {

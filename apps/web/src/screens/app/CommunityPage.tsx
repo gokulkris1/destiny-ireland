@@ -3,7 +3,7 @@ import { Users, MessageCircle, GraduationCap } from 'lucide-react';
 import { useCommunityGroups } from '../../hooks/useApi';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { LoadingSpinner } from '../../components/ui/EmptyState';
+import { LoadingSpinner, EmptyState } from '../../components/ui/EmptyState';
 
 export default function CommunityPage() {
   const { data, isLoading } = useCommunityGroups();
@@ -25,9 +25,11 @@ export default function CommunityPage() {
       </div>
 
       <h2 className="font-heading font-bold text-dark mb-2">Groups</h2>
-      {isLoading ? <LoadingSpinner /> : (
+      {isLoading ? <LoadingSpinner /> : !data?.length ? (
+        <EmptyState title="No groups yet" description="Community groups will appear here soon." />
+      ) : (
         <ul className="space-y-2">
-          {data?.map((g) => (
+          {data.map((g) => (
             <Card key={g.id} className="!mb-0">
               <div className="flex items-start gap-2">
                 <Users size={20} className="text-primary mt-0.5" />

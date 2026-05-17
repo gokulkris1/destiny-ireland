@@ -1,12 +1,14 @@
-import { Link, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, MapPin, Globe, Users } from 'lucide-react';
 import { useUniversity } from '../../hooks/useApi';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { LoadingSpinner } from '../../components/ui/EmptyState';
+import { DataDisclaimer } from '../../components/ui/DataDisclaimer';
 
 export default function UniversityPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: uniData, isLoading } = useUniversity(id ?? '');
   const uni = uniData as any;
 
@@ -15,7 +17,7 @@ export default function UniversityPage() {
 
   return (
     <div className="p-4">
-      <Link to="/app/explore" className="inline-flex items-center text-text-secondary text-sm mb-3"><ChevronLeft size={16} /> Back</Link>
+      <button onClick={() => navigate(-1)} className="inline-flex items-center text-text-secondary text-sm mb-3"><ChevronLeft size={16} /> Back</button>
 
       <div className="flex items-start gap-3 mb-4">
         {uni.logoUrl && <img src={uni.logoUrl} alt="" className="w-14 h-14 rounded-xl object-contain bg-white border border-border" />}
@@ -38,6 +40,14 @@ export default function UniversityPage() {
           <Globe size={16} /> Visit university website
         </a>
       )}
+
+      <div className="mt-3">
+        <DataDisclaimer
+          lastVerified={uni.lastVerified}
+          universityUrl={uni.websiteUrl}
+          isStale={uni.verificationNote?.toLowerCase().includes('out of date')}
+        />
+      </div>
     </div>
   );
 }

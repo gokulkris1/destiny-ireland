@@ -17,7 +17,7 @@ export default function ShortlistPage() {
       <div className="flex items-center justify-between mb-3">
         <h1 className="font-heading text-2xl font-bold text-dark">Saved courses</h1>
         {data && data.length > 0 && (
-          <a href="/api/v1/shortlist/export" target="_blank" rel="noreferrer">
+          <a href={`${import.meta.env.VITE_API_URL ?? 'https://destiny-ireland-api-ewyxaji4iq-ew.a.run.app/api/v1'}/shortlist/export`} target="_blank" rel="noreferrer">
             <Button size="sm" variant="outline"><Download size={14} /> Export</Button>
           </a>
         )}

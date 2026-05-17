@@ -1,0 +1,1 @@
+IMAGE_NAME=europe-west1-docker.pkg.dev/destiny-ireland-gokul-260517-3/destiny-ireland/api:hotfix-migration-1779021781

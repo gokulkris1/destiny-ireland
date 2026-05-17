@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Bookmark, MapPin, Euro, Calendar } from 'lucide-react';
-import type { Course, EligibilityResult } from '@destiny/shared';
+import { formatFeeEUR, formatFeeINR, type Course, type EligibilityResult } from '@destiny/shared';
 import { Card } from './Card';
 import { Badge } from './Badge';
 import { MatchBar } from './MatchBar';
@@ -34,7 +34,8 @@ export function CourseCard({ course, eligibility, isShortlisted, onShortlist }: 
         </div>
 
         <div className="flex flex-wrap gap-1.5 mb-2">
-          <Badge variant="green"><Euro size={10} /> {course.annualFeeEur.toLocaleString()}/yr</Badge>
+          <Badge variant="green"><Euro size={10} /> {formatFeeEUR(course.annualFeeEur)}/yr</Badge>
+          <Badge variant="gold">≈ {formatFeeINR(course.annualFeeEur)}</Badge>
           <Badge variant="blue"><Calendar size={10} /> {course.durationMonths}mo</Badge>
           {course.intakes.slice(0, 2).map((i) => (<Badge key={i} variant="gold">{i}</Badge>))}
         </div>

@@ -18,6 +18,10 @@ export interface University {
   applicationPortalUrl?: string;
   isQqiRecognised: boolean;
   courseCount?: number;
+  dataDisclaimer?: string;
+  verificationNote?: string;
+  lastVerified?: string;
+  dataSource?: string;
   createdAt: string;
 }
 
@@ -53,6 +57,11 @@ export interface Course {
   applicationDeadlineApr?: string;
   applicationDeadlineSept?: string;
   courseUrl?: string;
+  dataDisclaimer?: string;
+  verificationNote?: string;
+  lastVerified?: string;
+  dataSource?: string;
+  universityUrl?: string;
   createdAt: string;
   updatedAt: string;
 }

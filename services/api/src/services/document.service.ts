@@ -4,10 +4,15 @@ import Queue from 'bull';
 import { db } from '../database/db';
 import type { UploadRequestInput } from '@destiny/shared';
 
+const bucketName = process.env.STORAGE_BUCKET_NAME || process.env.GCS_BUCKET_NAME;
+if (!bucketName) {
+  console.warn('⚠️  No storage bucket configured. Document upload will fail. Set STORAGE_BUCKET_NAME or GCS_BUCKET_NAME env var.');
+}
+
 const storage = new Storage({
-  projectId: process.env.GCP_PROJECT_ID,
+  projectId: process.env.GCP_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT,
 });
-const bucket = storage.bucket(process.env.GCS_BUCKET_NAME!);
+const bucket = bucketName ? storage.bucket(bucketName) : null;
 
 // Bull queue for OCR processing
 const ocrQueue = new Queue('ocr-processing', process.env.REDIS_URL!);
@@ -32,6 +37,7 @@ export class DocumentService {
 
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
+    if (!bucket) throw new Error("Storage bucket not initialized");
     const [signedUrl] = await bucket.file(gcsPath).generateSignedPostPolicyV4({
       expires: expiresAt,
       conditions: [
@@ -185,7 +191,7 @@ export class DocumentService {
       try {
         const url = result.rows[0].file_url as string;
         const gcsPath = url.replace(`gs://${process.env.GCS_BUCKET_NAME}/`, '');
-        await bucket.file(gcsPath).delete({ ignoreNotFound: true });
+        if (bucket) await bucket.file(gcsPath).delete({ ignoreNotFound: true });
       } catch {}
       return true;
     }

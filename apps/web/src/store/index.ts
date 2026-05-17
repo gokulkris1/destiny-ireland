@@ -1,14 +1,33 @@
 import { create } from 'zustand';
+import { supabase } from '../utils/supabase';
 import { persist } from 'zustand/middleware';
 import type { User, StudentProfile, AcademicDocument, CourseFilters } from '@destiny/shared';
+
+const createGuestUser = (): User => {
+  const now = new Date().toISOString();
+
+  return {
+    id: 'guest-user',
+    email: 'guest@destinyireland.local',
+    name: 'Guest Student',
+    nationality: 'Indian',
+    currentLevel: 'UG',
+    targetLevel: 'PG',
+    fieldInterests: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+};
 
 // ─── Auth Store ────────────────────────────────────────────────────────────
 interface AuthStore {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isGuest: boolean;
   setUser: (user: User | null) => void;
   setLoading: (loading: boolean) => void;
+  continueAsGuest: () => void;
   logout: () => void;
 }
 
@@ -18,13 +37,15 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isLoading: true,
       isAuthenticated: false,
-      setUser: (user) => set({ user, isAuthenticated: !!user, isLoading: false }),
+      isGuest: false,
+      setUser: (user) => set({ user, isAuthenticated: !!user, isGuest: false, isLoading: false }),
       setLoading: (isLoading) => set({ isLoading }),
-      logout: () => set({ user: null, isAuthenticated: false }),
+      continueAsGuest: () => set({ user: createGuestUser(), isAuthenticated: true, isGuest: true, isLoading: false }),
+      logout: () => { supabase.auth.signOut(); set({ user: null, isAuthenticated: false, isGuest: false }); },
     }),
     {
       name: 'auth-storage',
-      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated }),
+      partialize: (state) => ({ user: state.user, isAuthenticated: state.isAuthenticated, isGuest: state.isGuest }),
     }
   )
 );

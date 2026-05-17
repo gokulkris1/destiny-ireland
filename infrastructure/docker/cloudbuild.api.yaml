@@ -1,0 +1,7 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'europe-west1-docker.pkg.dev/destiny-ireland-gokul-260517-3/destiny-ireland/api:${_IMAGE_TAG}', '-f', 'infrastructure/docker/api.Dockerfile', '.']
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'europe-west1-docker.pkg.dev/destiny-ireland-gokul-260517-3/destiny-ireland/api:${_IMAGE_TAG}']
+substitutions:
+  _IMAGE_TAG: 'latest'

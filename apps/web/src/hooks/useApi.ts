@@ -138,6 +138,7 @@ export function useMatchedCourses() {
   return useQuery({
     queryKey: QUERY_KEYS.matched,
     queryFn: () => api.get<EligibilityResult[]>('/courses/matched'),
+    retry: false,
   });
 }
 

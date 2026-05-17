@@ -7,6 +7,7 @@ import api from '../../utils/api';
 import { supabase } from '../../utils/supabase';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { Logo } from '../../components/ui/Logo';
 
 export default function RegisterPage() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegisterInput>({
@@ -34,6 +35,9 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-bg flex flex-col p-6 max-w-md mx-auto">
       <Link to="/" className="text-text-secondary text-sm mb-6">← Back</Link>
+      <div className="mb-4">
+        <Logo size="md" />
+      </div>
       <h1 className="font-heading text-2xl font-bold text-dark mb-2">Create your account</h1>
       <p className="text-text-secondary text-sm mb-6">Start your journey to studying in Ireland.</p>
 

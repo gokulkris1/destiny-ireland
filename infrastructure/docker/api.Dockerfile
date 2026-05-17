@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 COPY services/api/package*.json ./services/api/
 COPY packages/shared/package*.json ./packages/shared/
-RUN npm ci --workspace=services/api --workspace=packages/shared
+RUN npm install --workspace=services/api --workspace=packages/shared
 
 # Copy source
 COPY packages/shared ./packages/shared
@@ -22,10 +22,11 @@ COPY package*.json ./
 COPY services/api/package*.json ./services/api/
 COPY packages/shared/package*.json ./packages/shared/
 
-RUN npm ci --workspace=services/api --workspace=packages/shared --omit=dev
+RUN npm install --workspace=services/api --workspace=packages/shared --omit=dev
 
 # API emit path includes nested services/api/src files.
 COPY --from=builder /app/services/api/dist ./services/api/dist
+COPY database ./database
 
 # Place compiled shared JS at the workspace package entry path expected by Node.
 COPY --from=builder /app/services/api/dist/packages/shared/src ./packages/shared/src

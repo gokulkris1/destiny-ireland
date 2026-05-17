@@ -6,19 +6,19 @@
 
 @layer base {
   :root {
-    --color-primary: #1B5E20;
-    --color-primary2: #2E7D32;
-    --color-primary3: #43A047;
-    --color-primary-light: #E8F5E9;
-    --color-primary-light2: #C8E6C9;
-    --color-gold: #F9A825;
-    --color-gold-dark: #F57F17;
-    --color-gold-light: #FFF8E1;
-    --color-dark: #1A1A2E;
-    --color-text-secondary: #546E7A;
-    --color-text-light: #90A4AE;
-    --color-border: #E0E0E0;
-    --color-bg: #F0F4F8;
+    --color-primary: #009E60;
+    --color-primary2: #007A4A;
+    --color-primary3: #33B57A;
+    --color-primary-light: #E8F5EE;
+    --color-primary-light2: #C5E8D8;
+    --color-gold: #E8960A;
+    --color-gold-dark: #B57208;
+    --color-gold-light: #FDF3DC;
+    --color-dark: #1C2B1C;
+    --color-text-secondary: #4A6741;
+    --color-text-light: #8AAE8A;
+    --color-border: #D5E8D8;
+    --color-bg: #F5FAF7;
     --color-surface: #FFFFFF;
     --color-error: #C62828;
     --color-error-light: #FFEBEE;
@@ -106,7 +106,7 @@
 
 /* Gradient hero */
 .hero-gradient {
-  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 60%, #388E3C 100%);
+  background: linear-gradient(135deg, #009E60 0%, #007A4A 60%, #33B57A 100%);
 }
 
 /* Upload zone */

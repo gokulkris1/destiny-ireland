@@ -1,25 +1,36 @@
 export const COLORS = {
-  primary: '#1B5E20',
-  primary2: '#2E7D32',
-  primary3: '#43A047',
-  primaryLight: '#E8F5E9',
-  primaryLight2: '#C8E6C9',
-  gold: '#F9A825',
-  goldDark: '#F57F17',
-  goldLight: '#FFF8E1',
-  dark: '#1A1A2E',
-  textSecondary: '#546E7A',
-  textLight: '#90A4AE',
-  border: '#E0E0E0',
-  bg: '#F0F4F8',
+  primary: '#009E60',
+  primary2: '#007A4A',
+  primary3: '#33B57A',
+  primaryLight: '#E8F5EE',
+  primaryLight2: '#C5E8D8',
+  gold: '#E8960A',
+  goldDark: '#B57208',
+  goldLight: '#FDF3DC',
+  dark: '#1C2B1C',
+  textSecondary: '#4A6741',
+  textLight: '#8AAE8A',
+  border: '#D5E8D8',
+  bg: '#F5FAF7',
   surface: '#FFFFFF',
   error: '#C62828',
   errorLight: '#FFEBEE',
-  success: '#2E7D32',
-  warning: '#F9A825',
+  success: '#009E60',
+  warning: '#E8960A',
   info: '#1565C0',
   infoLight: '#E3F2FD',
 } as const;
+
+export const EUR_TO_INR = 90;
+
+export function formatFeeINR(eur: number): string {
+  const inr = Math.round(eur * EUR_TO_INR);
+  return `₹${inr.toLocaleString('en-IN')}`;
+}
+
+export function formatFeeEUR(eur: number): string {
+  return `€${eur.toLocaleString('en-IE')}`;
+}
 
 export const SPACING = {
   xs: 4,

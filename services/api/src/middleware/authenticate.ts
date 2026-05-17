@@ -1,15 +1,14 @@
 import type { Request, Response, NextFunction } from 'express';
+import '../utils/websocket';
 import { createClient } from '@supabase/supabase-js';
-import WebSocket from 'ws';
 import { db } from '../database/db';
 
-if (!(globalThis as any).WebSocket) {
-  (globalThis as any).WebSocket = WebSocket;
-}
+const supabaseUrl = process.env.SUPABASE_URL || 'https://placeholder.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'placeholder-key';
 
 const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
+  supabaseUrl,
+  supabaseKey
 );
 
 export interface AuthenticatedRequest extends Request {
@@ -17,6 +16,7 @@ export interface AuthenticatedRequest extends Request {
     id: string;        // internal DB user ID
     supabaseUid: string;
     email: string;
+    name?: string;
   };
 }
 
@@ -43,7 +43,7 @@ export async function authenticate(
 
     // Get internal user record
     const result = await db.query(
-      'SELECT id, email FROM users WHERE supabase_uid = $1 AND is_active = true',
+      'SELECT id, email, name FROM users WHERE supabase_uid = $1 AND is_active = true',
       [user.id]
     );
 
@@ -56,6 +56,7 @@ export async function authenticate(
       id: result.rows[0].id,
       supabaseUid: user.id,
       email: result.rows[0].email,
+      name: result.rows[0].name ?? undefined,
     };
 
     next();

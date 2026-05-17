@@ -2,17 +2,21 @@
 import { type ReactNode, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuthStore } from '../../store';
-import { supabase } from '../../utils/supabase';
+import { supabase, toAppUser } from '../../utils/supabase';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading, setUser, setLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, isGuest, setUser, setLoading } = useAuthStore();
 
   useEffect(() => {
+    if (isGuest && isAuthenticated) {
+      setLoading(false);
+      return;
+    }
+
     // Check current session
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session?.user) {
-        // Fetch internal user and set
-        setLoading(false);
+        setUser(toAppUser(session.user));
       } else {
         setUser(null);
       }
@@ -20,11 +24,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) setUser(null);
+      if (session?.user) {
+        setUser(toAppUser(session.user));
+      } else {
+        setUser(null);
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [isGuest, isAuthenticated, setLoading, setUser]);
 
   if (isLoading) {
     return (

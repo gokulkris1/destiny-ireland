@@ -1,14 +1,17 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Euro, Calendar, Clock, GraduationCap, Bookmark, ExternalLink } from 'lucide-react';
+import { formatFeeEUR, formatFeeINR } from '@destiny/shared';
 import { useCourse, useAddToShortlist, useRemoveFromShortlist } from '../../hooks/useApi';
 import { useExploreStore } from '../../store';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { LoadingSpinner } from '../../components/ui/EmptyState';
+import { DataDisclaimer } from '../../components/ui/DataDisclaimer';
 
 export default function CourseDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: course, isLoading } = useCourse(id ?? '');
   const { isShortlisted, toggleShortlist } = useExploreStore();
   const add = useAddToShortlist();
@@ -25,7 +28,7 @@ export default function CourseDetailPage() {
 
   return (
     <div className="p-4">
-      <Link to="/app/explore" className="inline-flex items-center text-text-secondary text-sm mb-3"><ChevronLeft size={16} /> Back</Link>
+      <button onClick={() => navigate(-1)} className="inline-flex items-center text-text-secondary text-sm mb-3"><ChevronLeft size={16} /> Back</button>
 
       <h1 className="font-heading text-2xl font-bold text-dark leading-tight">{course.name}</h1>
       {course.university && (
@@ -35,16 +38,17 @@ export default function CourseDetailPage() {
       )}
 
       <div className="flex flex-wrap gap-1.5 my-3">
-        <Badge variant="green"><Euro size={10} /> {course.annualFeeEur.toLocaleString()}/yr</Badge>
+        <Badge variant="green"><Euro size={10} /> {formatFeeEUR(course.annualFeeEur)}/yr</Badge>
+        <Badge variant="gold">≈ {formatFeeINR(course.annualFeeEur)}</Badge>
         <Badge variant="blue"><Clock size={10} /> {course.durationMonths}mo</Badge>
         <Badge variant="gold"><GraduationCap size={10} /> NFQ {course.nfqLevel}</Badge>
-        {course.intakes.map((i) => <Badge key={i} variant="gray"><Calendar size={10} /> {i}</Badge>)}
+        {(course.intakes ?? []).map((i) => <Badge key={i} variant="gray"><Calendar size={10} /> {i}</Badge>)}
       </div>
 
       <Card className="mb-3">
         <h3 className="font-heading font-bold mb-2">Entry requirements</h3>
         <dl className="text-sm space-y-1.5">
-          <div className="flex justify-between"><dt className="text-text-secondary">Min GPA</dt><dd className="font-semibold">{course.minGpa.toFixed(2)}</dd></div>
+          <div className="flex justify-between"><dt className="text-text-secondary">Min GPA</dt><dd className="font-semibold">{course.minGpa != null ? course.minGpa.toFixed(2) : '—'}</dd></div>
           <div className="flex justify-between"><dt className="text-text-secondary">Min IELTS</dt><dd className="font-semibold">{course.minIelts}</dd></div>
           {course.minPte && <div className="flex justify-between"><dt className="text-text-secondary">Min PTE</dt><dd>{course.minPte}</dd></div>}
           {course.minToefl && <div className="flex justify-between"><dt className="text-text-secondary">Min TOEFL</dt><dd>{course.minToefl}</dd></div>}
@@ -84,6 +88,14 @@ export default function CourseDetailPage() {
             <Button fullWidth><ExternalLink size={16} /> View on site</Button>
           </a>
         )}
+      </div>
+
+      <div className="mt-3">
+        <DataDisclaimer
+          lastVerified={course.lastVerified}
+          universityUrl={course.courseUrl ?? course.university?.websiteUrl}
+          isStale={course.verificationNote?.toLowerCase().includes('out of date')}
+        />
       </div>
     </div>
   );

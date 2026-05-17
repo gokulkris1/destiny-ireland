@@ -1,0 +1,5 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', "europe-west1-docker.pkg.dev/destiny-ireland-gokul-260517-3/destiny-ireland/web:${_IMAGE_TAG}", '-f', 'infrastructure/docker/web.Dockerfile', '.']
+images:
+- "europe-west1-docker.pkg.dev/destiny-ireland-gokul-260517-3/destiny-ireland/web:${_IMAGE_TAG}"

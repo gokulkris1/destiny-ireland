@@ -5,3 +5,6 @@ export * from './Input';
 export * from './MatchBar';
 export * from './EmptyState';
 export * from './CourseCard';
+export * from './Logo';
+export * from './DataDisclaimer';
+export * from './TaraIcon';

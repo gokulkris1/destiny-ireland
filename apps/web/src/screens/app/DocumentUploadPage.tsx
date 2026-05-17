@@ -1,7 +1,8 @@
 import { useDropzone } from 'react-dropzone';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Upload, FileText, ChevronLeft } from 'lucide-react';
+import { Upload, ChevronLeft, CheckCircle2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useUploadDocument } from '../../hooks/useApi';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -28,7 +29,7 @@ export default function DocumentUploadPage() {
     maxSize: 10 * 1024 * 1024,
     maxFiles: 1,
     onDrop: (files) => {
-      if (!docType) return alert('Choose a document type first');
+      if (!docType) { toast.error('Choose a document type first'); return; }
       const file = files[0];
       if (file) upload.mutate({ file, docType });
     },

@@ -10,13 +10,13 @@ import { CONTACT } from '@destiny/shared';
 
 export default function HomePage() {
   const { data: profileData, isLoading: pLoading } = useProfile();
-  const { data: matched } = useMatchedCourses();
+  const { data: matched, isError: matchedError } = useMatchedCourses();
   const { data: docs } = useDocuments();
 
   const profile = profileData as any;
   const score = profile?.profileScore ?? 0;
-  const topMatches = (matched ?? []).slice(0, 3);
-  const docCount = docs?.length ?? 0;
+  const topMatches = Array.isArray(matched) ? matched.slice(0, 3) : [];
+  const docCount = Array.isArray(docs) ? docs.length : 0;
 
   return (
     <div className="p-4 pb-6">
@@ -81,6 +81,21 @@ export default function HomePage() {
           topMatches.map((m) => (m.course ? <CourseCard key={m.courseId} course={m.course} eligibility={m} /> : null))
         )}
       </section>
+
+      <Card className="mb-5 bg-gradient-to-r from-gold-light to-white border-gold/50">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-xs text-text-secondary mb-1">Premium Support</p>
+            <p className="font-heading text-base font-bold text-dark">Want expert help for admits + visa?</p>
+            <p className="text-xs text-text-secondary mt-1">Upgrade to Destiny Pro for strategy, document review, and priority support.</p>
+          </div>
+          <span className="text-xl" aria-hidden>✨</span>
+        </div>
+        <div className="grid grid-cols-2 gap-2 mt-3">
+          <Link to="/pricing"><Button fullWidth variant="outline" size="sm">View Pricing</Button></Link>
+          <Link to="/app/consult"><Button fullWidth size="sm">Book Pro Call</Button></Link>
+        </div>
+      </Card>
 
       <Card className="bg-primary-light border-primary-light2">
         <div className="flex items-center gap-3">

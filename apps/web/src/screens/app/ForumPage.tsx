@@ -28,7 +28,7 @@ export default function ForumPage() {
       toast.success('Question posted!');
       reset(); setShowForm(false); refetch();
     } catch {
-      toast.error('Failed to post. Please log in first.');
+      toast.error('Failed to post. Please try again.');
     }
   }
 

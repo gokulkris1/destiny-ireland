@@ -21,7 +21,7 @@ export default function AlumniPage() {
             <Card key={a.id} className="!mb-0">
               <div className="flex items-start gap-3">
                 <div className="w-11 h-11 rounded-full bg-primary-light text-primary font-bold flex items-center justify-center">
-                  {a.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                  {(a.name ?? '?').split(' ').filter(Boolean).map((n) => n[0]).slice(0, 2).join('') || '?'}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-dark text-sm">{a.name}</h3>

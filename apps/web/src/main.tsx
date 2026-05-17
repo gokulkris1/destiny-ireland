@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
+import { checkGeoAccess } from './utils/geoCheck';
+import { Logo } from './components/ui/Logo';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 
 // Auth
 import { RequireAuth } from './components/layout/RequireAuth';
@@ -10,6 +13,7 @@ import { AppLayout } from './components/layout/AppLayout';
 
 // Pages — lazy loaded for code splitting
 const LandingPage       = React.lazy(() => import('./screens/LandingPage'));
+const PricingPage       = React.lazy(() => import('./screens/PricingPage'));
 const OnboardingPage    = React.lazy(() => import('./screens/OnboardingPage'));
 const LoginPage         = React.lazy(() => import('./screens/auth/LoginPage'));
 const RegisterPage      = React.lazy(() => import('./screens/auth/RegisterPage'));
@@ -34,6 +38,7 @@ const ForumPage          = React.lazy(() => import('./screens/app/ForumPage'));
 const ConsultPage        = React.lazy(() => import('./screens/app/ConsultPage'));
 const NotificationsPage  = React.lazy(() => import('./screens/app/NotificationsPage'));
 const SettingsPage       = React.lazy(() => import('./screens/app/SettingsPage'));
+const JourneyPage        = React.lazy(() => import('./screens/app/JourneyPage'));
 
 import './index.css';
 
@@ -50,22 +55,41 @@ const queryClient = new QueryClient({
 const LoadingFallback = () => (
   <div className="flex items-center justify-center h-screen bg-bg">
     <div className="flex flex-col items-center gap-3">
-      <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center">
-        <span className="text-white font-bold text-lg">DI</span>
-      </div>
+      <Logo size="md" variant="icon" />
       <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
   </div>
 );
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Suspense fallback={<LoadingFallback />}>
-          <Routes>
+async function bootstrap() {
+  let allowed = true;
+  try { allowed = await checkGeoAccess(); } catch { /* allow on network error */ }
+  const root = document.getElementById('root');
+  if (!root) return;
+
+  if (!allowed) {
+    root.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:2rem;font-family:'Nunito',sans-serif;">
+        <div style="font-size:3rem;margin-bottom:1rem;">IN IE</div>
+        <h1 style="font-family:'Raleway',sans-serif;color:#009E60;font-size:1.5rem;margin-bottom:0.5rem;">Destiny Ireland</h1>
+        <p style="color:#546E7A;max-width:320px;line-height:1.6;">This app is currently available for students in India and Ireland only.</p>
+        <p style="color:#546E7A;margin-top:1rem;font-size:0.9rem;">Questions? WhatsApp: <a href="https://wa.me/353874062694" style="color:#009E60;">+353 87 406 2694</a></p>
+      </div>
+    `;
+    return;
+  }
+
+  ReactDOM.createRoot(root).render(
+    <React.StrictMode>
+      <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Suspense fallback={<LoadingFallback />}>
+            <ErrorBoundary>
+            <Routes>
             {/* Public */}
             <Route path="/" element={<LandingPage />} />
+            <Route path="/pricing" element={<PricingPage />} />
             <Route path="/onboarding" element={<OnboardingPage />} />
             <Route path="/auth/login" element={<LoginPage />} />
             <Route path="/auth/register" element={<RegisterPage />} />
@@ -83,6 +107,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
               <Route path="university/:id" element={<UniversityPage />} />
               <Route path="course/:id" element={<CourseDetailPage />} />
               <Route path="shortlist" element={<ShortlistPage />} />
+              <Route path="journey" element={<JourneyPage />} />
               <Route path="visa" element={<VisaGuidePage />} />
               <Route path="ireland" element={<IrelandGuidePage />} />
               <Route path="ireland/:city" element={<CityGuidePage />} />
@@ -96,19 +121,24 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
             {/* Catch-all */}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </BrowserRouter>
+            </Routes>
+            </ErrorBoundary>
+          </Suspense>
+        </BrowserRouter>
 
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          duration: 4000,
-          style: { borderRadius: '12px', fontFamily: 'Nunito, sans-serif', fontSize: '14px' },
-          success: { iconTheme: { primary: '#1B5E20', secondary: '#fff' } },
-          error: { iconTheme: { primary: '#C62828', secondary: '#fff' } },
-        }}
-      />
-    </QueryClientProvider>
-  </React.StrictMode>
-);
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            duration: 4000,
+            style: { borderRadius: '12px', fontFamily: 'Nunito, sans-serif', fontSize: '14px' },
+            success: { iconTheme: { primary: '#009E60', secondary: '#fff' } },
+            error: { iconTheme: { primary: '#C62828', secondary: '#fff' } },
+          }}
+        />
+      </QueryClientProvider>
+      </ErrorBoundary>
+    </React.StrictMode>
+  );
+}
+
+void bootstrap();

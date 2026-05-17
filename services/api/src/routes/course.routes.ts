@@ -6,7 +6,18 @@ import type { Response, NextFunction } from 'express';
 
 const router = Router();
 
+const DEFAULT_DISCLAIMER = 'Fees and requirements are indicative. Verify directly with the university.';
+
+function getVerificationNote(lastVerified?: string | null): string {
+  if (!lastVerified) return 'This information may be out of date. Please verify directly with the university.';
+  const days = Math.floor((Date.now() - new Date(lastVerified).getTime()) / 86400000);
+  return days > 90
+    ? 'This information may be out of date. Please verify directly with the university.'
+    : 'Information verified within the last 90 days from official university sources.';
+}
+
 function mapCourse(row: Record<string, unknown>) {
+  const lastVerified = (row.data_last_verified as string | null | undefined) ?? null;
   return {
     id: row.id,
     universityId: row.university_id,
@@ -33,6 +44,11 @@ function mapCourse(row: Record<string, unknown>) {
     applicationDeadlineApr: row.application_deadline_apr,
     applicationDeadlineSept: row.application_deadline_sept,
     courseUrl: row.course_url,
+    dataDisclaimer: DEFAULT_DISCLAIMER,
+    verificationNote: getVerificationNote(lastVerified),
+    lastVerified,
+    dataSource: row.data_source,
+    universityUrl: row.university_website,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     university: row.university_name ? {
@@ -41,6 +57,7 @@ function mapCourse(row: Record<string, unknown>) {
       shortName: row.short_name,
       city: row.city,
       logoUrl: row.logo_url,
+      websiteUrl: row.university_website,
     } : undefined,
   };
 }
@@ -61,7 +78,7 @@ router.post('/compare', async (req, res, next) => {
       return res.status(400).json({ error: 'ValidationError', message: 'courseIds required', statusCode: 400 });
     }
     const result = await db.query(
-      `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url
+      `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url, u.website_url AS university_website
        FROM courses c JOIN universities u ON u.id = c.university_id
        WHERE c.id = ANY($1::uuid[])`,
       [courseIds]
@@ -99,7 +116,7 @@ router.get('/', async (req, res, next) => {
 
     const [data, count] = await Promise.all([
       db.query(
-        `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url
+        `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url, u.website_url AS university_website
          FROM courses c JOIN universities u ON u.id = c.university_id
          ${whereSql}
          ORDER BY c.annual_fee_eur ASC
@@ -119,7 +136,7 @@ router.get('/', async (req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     const result = await db.query(
-      `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url
+      `SELECT c.*, u.name AS university_name, u.short_name, u.city, u.logo_url, u.website_url AS university_website
        FROM courses c JOIN universities u ON u.id = c.university_id
        WHERE c.id = $1`,
       [req.params.id]

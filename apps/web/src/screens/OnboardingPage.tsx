@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { Logo } from '../components/ui/Logo';
 import { useAppStore } from '../store';
 
 const STEPS = [
@@ -33,6 +34,9 @@ export default function OnboardingPage() {
   const s = STEPS[step];
   return (
     <div className="min-h-screen bg-bg flex flex-col p-6 max-w-md mx-auto">
+      <div className="mb-4 pt-2">
+        <Logo size="sm" />
+      </div>
       <div className="flex gap-2 mb-8 pt-6">
         {STEPS.map((_, i) => (
           <div key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-primary' : 'bg-gray-200'}`} />

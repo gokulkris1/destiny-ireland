@@ -255,7 +255,7 @@ CREATE TABLE alumni (
   course           VARCHAR(255),
   graduation_year  SMALLINT,
   current_employer VARCHAR(255),
-  current_role     VARCHAR(255),
+  "current_role"  VARCHAR(255),
   current_city     VARCHAR(100),
   linkedin_url     TEXT,
   avatar_url       TEXT,
