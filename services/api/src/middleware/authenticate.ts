@@ -1,6 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
 import { createClient } from '@supabase/supabase-js';
+import WebSocket from 'ws';
 import { db } from '../database/db';
+
+if (!(globalThis as any).WebSocket) {
+  (globalThis as any).WebSocket = WebSocket;
+}
 
 const supabase = createClient(
   process.env.SUPABASE_URL!,

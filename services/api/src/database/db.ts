@@ -12,10 +12,9 @@ db.on('error', (err) => {
   console.error('Unexpected DB pool error', err);
 });
 
-// Test connection on startup
+// Test connection on startup without crashing the service.
 db.query('SELECT 1').then(() => {
   console.log('✅ PostgreSQL connected');
 }).catch((err) => {
   console.error('❌ PostgreSQL connection failed:', err.message);
-  process.exit(1);
 });

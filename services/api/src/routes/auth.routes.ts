@@ -1,9 +1,14 @@
 import { Router } from 'express';
 import { createClient } from '@supabase/supabase-js';
+import WebSocket from 'ws';
 import { RegisterSchema, LoginSchema } from '@destiny/shared';
 import { db } from '../database/db';
 
 const router = Router();
+
+if (!(globalThis as any).WebSocket) {
+  (globalThis as any).WebSocket = WebSocket;
+}
 
 const supabase = createClient(
   process.env.SUPABASE_URL ?? 'http://localhost',

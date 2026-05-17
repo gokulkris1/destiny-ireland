@@ -11,8 +11,7 @@ RUN npm ci --workspace=services/api --workspace=packages/shared
 COPY packages/shared ./packages/shared
 COPY services/api ./services/api
 
-# Build
-RUN npm run build --workspace=packages/shared
+# Build API (this also compiles shared sources into API dist via TS path mapping)
 RUN npm run build --workspace=services/api
 
 # ─── Production stage ────────────────────────────────────────────────────────
@@ -25,9 +24,16 @@ COPY packages/shared/package*.json ./packages/shared/
 
 RUN npm ci --workspace=services/api --workspace=packages/shared --omit=dev
 
+# API emit path includes nested services/api/src files.
 COPY --from=builder /app/services/api/dist ./services/api/dist
-COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+
+# Place compiled shared JS at the workspace package entry path expected by Node.
+COPY --from=builder /app/services/api/dist/packages/shared/src ./packages/shared/src
+
+# Ensure runtime entry points resolve JS (not TS) inside container.
+RUN sed -i 's/"main": "src\/index.ts"/"main": "src\/index.js"/' /app/packages/shared/package.json \
+  && sed -i 's/"types": "src\/index.ts"/"types": "src\/index.d.ts"/' /app/packages/shared/package.json
 
 WORKDIR /app/services/api
 EXPOSE 3001
-CMD ["node", "dist/index.js"]
+CMD ["node", "dist/services/api/src/index.js"]
